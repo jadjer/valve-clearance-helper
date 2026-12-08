@@ -1,148 +1,184 @@
 package by.jadjer.valveclearance.ui.screen
 
-import androidx.compose.foundation.layout.*
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import by.jadjer.valveclearance.R
-import by.jadjer.valveclearance.domain.model.Vehicle
+import by.jadjer.valveclearance.domain.repository.MeasurementSession
 import by.jadjer.valveclearance.domain.repository.ValveClearanceRepository
 import by.jadjer.valveclearance.domain.repository.VehicleRepository
+import by.jadjer.valveclearance.domain.repository.startSessionFor
+import by.jadjer.valveclearance.ui.common.ConfirmDialog
+import by.jadjer.valveclearance.ui.common.FabPaddedListPadding
+import by.jadjer.valveclearance.ui.common.rememberErrorSnackbar
 import by.jadjer.valveclearance.ui.component.AppScaffold
+import by.jadjer.valveclearance.ui.component.EmptyState
+import by.jadjer.valveclearance.ui.component.history.SessionCard
+import by.jadjer.valveclearance.ui.component.vehicle.displayName
+import by.jadjer.valveclearance.ui.icon.AppIcons
 import by.jadjer.valveclearance.ui.viewmodel.VehicleHistoryViewModel
-import by.jadjer.valveclearance.ui.viewmodel.VehicleHistoryViewModelFactory
-import by.jadjer.valveclearance.utils.formatTimestamp
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 
 @Composable
 fun VehicleHistoryScreen(
     vehicleId: Long,
     repository: VehicleRepository,
     sessionRepository: ValveClearanceRepository,
-    onSessionClick: (Long) -> Unit,
+    onSessionEdit: (MeasurementSession) -> Unit,
+    onSessionAdjust: (MeasurementSession) -> Unit,
     onNewMeasurement: () -> Unit,
     onEditVehicle: (Long) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     val viewModel: VehicleHistoryViewModel = viewModel(
-        factory = VehicleHistoryViewModelFactory(repository, vehicleId)
+        factory = viewModelFactory {
+            initializer { VehicleHistoryViewModel(repository, vehicleId) }
+        },
     )
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
     val vehicle by viewModel.vehicle.collectAsStateWithLifecycle()
 
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeleteMeasurementsDialog by remember { mutableStateOf(false) }
+
+    val selectionMode by viewModel.isSelectionMode.collectAsStateWithLifecycle()
+    val selection by viewModel.selection.collectAsStateWithLifecycle()
+
+    // Системный «назад» в режиме выбора не уводит с экрана, а снимает отметки.
+    BackHandler(enabled = selectionMode) { viewModel.exitSelection() }
+
+    val deleteFailed by viewModel.deleteFailed.collectAsStateWithLifecycle()
+    val snackbarHostState = rememberErrorSnackbar(
+        visible = deleteFailed,
+        message = stringResource(R.string.error_delete_failed),
+        onConsumed = {},
+    )
+
     AppScaffold(
-        title = vehicle?.let { "${it.brand} ${it.model}" } ?: stringResource(R.string.measurement_history),
-        onBack = onBack,
+        title = if (selectionMode) {
+            stringResource(R.string.selected_count, selection.size)
+        } else {
+            vehicle?.displayName
+                ?: stringResource(R.string.measurement_history)
+        },
+        onBack = if (selectionMode) viewModel::exitSelection else onBack,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         actions = {
-            IconButton(onClick = { onEditVehicle(vehicleId) }) {
-                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit_vehicle))
+            if (selectionMode) {
+                // Удаление доступно только когда есть что удалять.
+                IconButton(
+                    onClick = { showDeleteMeasurementsDialog = true },
+                    enabled = selection.isNotEmpty(),
+                ) {
+                    Icon(
+                        imageVector = AppIcons.Delete,
+                        contentDescription = stringResource(R.string.delete_measurements),
+                    )
+                }
+            } else {
+                IconButton(onClick = { onEditVehicle(vehicleId) }) {
+                    Icon(
+                        imageVector = AppIcons.Edit,
+                        contentDescription = stringResource(R.string.edit),
+                    )
+                }
+                IconButton(onClick = { showDeleteDialog = true }) {
+                    Icon(
+                        imageVector = AppIcons.Delete,
+                        contentDescription = stringResource(R.string.delete_vehicle),
+                    )
+                }
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                vehicle?.let { v ->
-                    sessionRepository.reset()
-                    sessionRepository.setEngineData(
-                        cylinders = v.engine.cylinders.size,
-                        intakeValves = v.engine.cylinders.firstOrNull()?.intakePerCylinder ?: 1,
-                        exhaustValves = v.engine.cylinders.firstOrNull()?.exhaustPerCylinder ?: 1
-                    )
-                    sessionRepository.setClearanceLimit(
-                        v.specification.intakeMin,
-                        v.specification.intakeMax,
-                        v.specification.exhaustMin,
-                        v.specification.exhaustMax
-                    )
-                    onNewMeasurement()
-                }
-            }) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_measurement))
+            // В режиме выбора кнопка нового замера только мешала бы отмечать записи.
+            if (!selectionMode) {
+                ExtendedFloatingActionButton(
+                    onClick = {
+                        vehicle?.let { measuredVehicle ->
+                            sessionRepository.startSessionFor(measuredVehicle)
+                            onNewMeasurement()
+                        }
+                    },
+                    icon = { Icon(AppIcons.Add, contentDescription = null) },
+                    text = { Text(stringResource(R.string.new_measurement)) },
+                )
             }
-        }
+        },
     ) { padding ->
         if (sessions.isEmpty()) {
-            Box(
+            EmptyState(
+                message = stringResource(R.string.no_measurements),
+                icon = AppIcons.Add,
                 modifier = Modifier
                     .padding(padding)
                     .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(R.string.no_measurements))
-            }
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
                     .padding(padding)
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .fillMaxSize(),
+                contentPadding = FabPaddedListPadding,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                items(sessions) { session ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { onSessionClick(session.id) }
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = formatTimestamp(session.timestamp),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                            if (session.notes.isNotEmpty()) {
-                                Text(text = session.notes, style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                    }
+                items(items = sessions, key = { it.id }) { session ->
+                    SessionCard(
+                        session = session,
+                        onOpenDetails = { onSessionEdit(session) },
+                        onAdjust = { onSessionAdjust(session) },
+                        selectionMode = selectionMode,
+                        selected = session.id in selection,
+                        onStartSelection = { viewModel.startSelection(session.id) },
+                        onToggleSelection = { viewModel.toggleSelection(session.id) },
+                    )
                 }
             }
         }
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun VehicleHistoryScreenPreview() {
-    val mockRepo = object : VehicleRepository {
-        override fun getAllVehicles(): Flow<List<Vehicle>> = flowOf(emptyList())
-        override suspend fun getVehicleById(id: Long): Vehicle? = null
-        override suspend fun addVehicle(vehicle: Vehicle) {}
-        override suspend fun updateVehicle(vehicle: Vehicle) {}
-        override suspend fun deleteVehicle(vehicle: Vehicle) {}
-        override suspend fun saveMeasurementSession(vehicle: Vehicle, measurements: List<by.jadjer.shimcalculator.models.ValveMeasurement>) {}
-        override fun getSessionsForVehicle(vehicleId: Long): Flow<List<by.jadjer.valveclearance.domain.repository.MeasurementSession>> = flowOf(emptyList())
-        override suspend fun getMeasurementsForSession(sessionId: Long): List<by.jadjer.shimcalculator.models.ValveMeasurement> = emptyList()
-        override suspend fun deleteSession(sessionId: Long) {}
+    if (showDeleteMeasurementsDialog) {
+        ConfirmDialog(
+            title = stringResource(R.string.delete_measurements_title),
+            message = stringResource(R.string.delete_measurements_message),
+            confirmText = stringResource(R.string.delete_confirm),
+            onConfirm = {
+                showDeleteMeasurementsDialog = false
+                viewModel.deleteSelected()
+            },
+            onDismiss = { showDeleteMeasurementsDialog = false },
+        )
     }
-    val mockSessionRepo = object : ValveClearanceRepository {
-        override val cylinders = kotlinx.coroutines.flow.MutableStateFlow(1)
-        override val intakeValves = kotlinx.coroutines.flow.MutableStateFlow(1)
-        override val exhaustValves = kotlinx.coroutines.flow.MutableStateFlow(1)
-        override val measurements = kotlinx.coroutines.flow.MutableStateFlow(emptyList<by.jadjer.shimcalculator.models.ValveMeasurement>())
-        override val specification = kotlinx.coroutines.flow.MutableStateFlow(by.jadjer.shimcalculator.models.ValveSpecification(0f, 0f, 0f, 0f))
-        override fun setEngineData(cylinders: Int, intakeValves: Int, exhaustValves: Int) {}
-        override fun setClearanceLimit(intakeMin: Float, intakeMax: Float, exhaustMin: Float, exhaustMax: Float) {}
-        override fun updateMeasuredValue(valveNumber: Int, clearance: Float, shim: Float) {}
-        override fun getAdjustedValves(): List<by.jadjer.shimcalculator.models.Instruction> = emptyList()
-        override fun reset() {}
+
+    if (showDeleteDialog) {
+        ConfirmDialog(
+            title = stringResource(R.string.delete_vehicle_title),
+            message = stringResource(R.string.delete_vehicle_message),
+            confirmText = stringResource(R.string.delete_confirm),
+            onConfirm = {
+                showDeleteDialog = false
+                viewModel.deleteVehicle(onDeleted = onBack)
+            },
+            onDismiss = { showDeleteDialog = false },
+        )
     }
-    VehicleHistoryScreen(
-        vehicleId = 1L,
-        repository = mockRepo,
-        sessionRepository = mockSessionRepo,
-        onSessionClick = {},
-        onNewMeasurement = {},
-        onEditVehicle = {},
-        onBack = {}
-    )
 }

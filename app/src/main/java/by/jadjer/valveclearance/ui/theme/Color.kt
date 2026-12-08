@@ -2,10 +2,36 @@ package by.jadjer.valveclearance.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+/**
+ * «Всё в порядке»: зазор укладывается в заводской диапазон.
+ *
+ * Семантический цвет, которого нет в [androidx.compose.material3.ColorScheme]:
+ * им помечаются замеры и клапаны, не требующие регулировки.
+ */
+val WithinToleranceGreen = Color(0xFF43A047)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+/**
+ * Заливка под белый мелкий текст (бейджи): тот же зелёный, но темнее.
+ *
+ * [WithinToleranceGreen] годится для рамок и колец, а на сплошной заливке
+ * под подпись `labelSmall` белый текст на нём не дотягивает по контрасту.
+ */
+val WithinToleranceGreenContainer = Color(0xFF2E7D32)
+
+/**
+ * «Холодный» синий цвет впускных клапанов.
+ *
+ * Живёт в теме, а не в компоненте схемы: этим цветом один и тот же клапан
+ * помечается и на схеме головки, и в легенде, и в редакторе значения, поэтому
+ * цвет — общий для всего раздела замеров, а не деталь одной отрисовки.
+ */
+val ValveIntakeColor = Color(0xFF1E88E5)
+
+/**
+ * «Горячий» оранжевый цвет выпускных клапанов.
+ *
+ * Пара к [ValveIntakeColor]: тёплый и холодный оттенки различаются даже на
+ * дисплее с включённым режимом дальтонизма и остаются различимыми в мелком
+ * размере на схеме.
+ */
+val ValveExhaustColor = Color(0xFFEF6C00)

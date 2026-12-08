@@ -1,70 +1,49 @@
 package by.jadjer.valveclearance.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import by.jadjer.valveclearance.domain.model.ClearanceLimits
 import by.jadjer.valveclearance.domain.repository.ValveClearanceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
+/**
+ * Состояние экрана сервисных допусков.
+ *
+ * Один `StateFlow` вместо четырёх: правка пары «минимум/максимум» — это одна
+ * эмиссия, а валидность вычисляется синхронно из тех же значений. Поэтому
+ * [save] не может увидеть устаревший результат, как это было с асинхронным `combine`.
+ */
 class ServiceLimitsViewModel(private val repository: ValveClearanceRepository) : ViewModel() {
 
-    private val _intakeClearanceMin = MutableStateFlow<Float>(repository.specification.value.intakeMin)
-    private val _intakeClearanceMax = MutableStateFlow<Float>(repository.specification.value.intakeMax)
-    private val _exhaustClearanceMin = MutableStateFlow<Float>(repository.specification.value.exhaustMin)
-    private val _exhaustClearanceMax = MutableStateFlow<Float>(repository.specification.value.exhaustMax)
+    private val _state = MutableStateFlow(repository.specification.value.toLimitsUiState())
+    val state: StateFlow<ClearanceLimitsUiState> = _state.asStateFlow()
 
-    val intakeClearanceMin: StateFlow<Float> = _intakeClearanceMin.asStateFlow()
-    val intakeClearanceMax: StateFlow<Float> = _intakeClearanceMax.asStateFlow()
-    val exhaustClearanceMin: StateFlow<Float> = _exhaustClearanceMin.asStateFlow()
-    val exhaustClearanceMax: StateFlow<Float> = _exhaustClearanceMax.asStateFlow()
-
-    fun setIntakeClearanceMin(value: Float) {
-        _intakeClearanceMin.value = value
+    fun setIntakeLimits(min: Float, max: Float) {
+        _state.update { it.copy(intake = ClearanceLimits(min, max)) }
     }
 
-    fun setIntakeClearanceMax(value: Float) {
-        _intakeClearanceMax.value = value
+    fun setExhaustLimits(min: Float, max: Float) {
+        _state.update { it.copy(exhaust = ClearanceLimits(min, max)) }
     }
 
-    fun setExhaustClearanceMin(value: Float) {
-        _exhaustClearanceMin.value = value
-    }
+    /**
+     * Сохраняет допуски в репозиторий.
+     *
+     * @return `true`, если данные корректны и записаны. При `false` экран
+     * не должен уходить дальше: в репозитории остались бы прежние значения.
+     */
+    fun save(): Boolean {
+        val current = _state.value
+        if (!current.isValid) return false
 
-    fun setExhaustClearanceMax(value: Float) {
-        _exhaustClearanceMax.value = value
-    }
-
-    fun isValid(): Boolean {
-        val clearances = listOf(
-            _intakeClearanceMin.value,
-            _intakeClearanceMax.value,
-            _exhaustClearanceMin.value,
-            _exhaustClearanceMax.value
-        )
-        return clearances.all { it > 0 } &&
-                _intakeClearanceMin.value <= _intakeClearanceMax.value &&
-                _exhaustClearanceMin.value <= _exhaustClearanceMax.value
-    }
-
-    fun saveData() : Boolean {
         repository.setClearanceLimit(
-            _intakeClearanceMin.value,
-            _intakeClearanceMax.value,
-            _exhaustClearanceMin.value,
-            _exhaustClearanceMax.value,
+            intakeMin = current.intake.min,
+            intakeMax = current.intake.max,
+            exhaustMin = current.exhaust.min,
+            exhaustMax = current.exhaust.max,
         )
-
         return true
-    }
-}
-
-class ServiceLimitsViewModelFactory(private val repository: ValveClearanceRepository) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(ServiceLimitsViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return ServiceLimitsViewModel(repository) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

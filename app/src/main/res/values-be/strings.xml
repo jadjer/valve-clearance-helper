@@ -15,13 +15,10 @@
     <string name="save_vehicle">Захаваць транспарт</string>
     <string name="engine_params">Параметры рухавіка</string>
     <string name="next">Далей</string>
-    <string name="measured_clearances">Вымераныя зазоры (мм)</string>
     <string name="save_and_finish">Захаваць і завяршыць</string>
+    <string name="finish">Завяршыць</string>
     <string name="adjustment_instructions">Інструкцыі па рэгуляванні</string>
-    <string name="session_details">Дэталі вымярэння</string>
     <string name="valve_number">Клапан %1$d</string>
-    <string name="clearance_value">Зазор: %1$.2f мм</string>
-    <string name="shim_value">Шайба: %1$.2f мм</string>
     <string name="measurement_history">Гісторыя вымярэнняў</string>
     <string name="no_measurements">Вымярэнні для гэтага транспарту не знойдзены.</string>
     <string name="my_vehicles">Мой транспарт</string>
@@ -31,14 +28,111 @@
     <string name="start">Пачаць</string>
     <string name="current_clearance">Бягучы зазор: %1$.2f мм</string>
     <string name="target_clearance">Мэтавы зазор: %1$.2f мм</string>
-    <string name="new_shim_size">Памер новай шайбы: %1$.2f мм</string>
+    <string name="new_shim_size">Памер новай шайбы: %1$s мм</string>
     <string name="num_cylinders">Колькасць цыліндраў</string>
     <string name="intake_valves_per_cyl">Упускных клапанаў на цыліндр</string>
     <string name="exhaust_valves_per_cyl">Выпускных клапанаў на цыліндр</string>
     <string name="decrease">Паменшыць</string>
     <string name="increase">Павялічыць</string>
     <string name="new_measurement">Новае вымярэнне</string>
-    <string name="shim">Шайба</string>
-    <string name="delete">Выдаліць</string>
     <string name="edit">Рэдагаваць</string>
+    <string name="valve_positions">Размяшчэнне клапанаў</string>
+    <string name="measured_count">Вымерана %1$d з %2$d</string>
+    <string name="intake">Упуск</string>
+    <string name="exhaust">Выпуск</string>
+    <string name="status_within_tolerance">У норме</string>
+    <string name="status_out_of_tolerance">Па-за допускам</string>
+    <string name="tolerance_intake">Упуск %1$.2f–%2$.2f мм</string>
+    <string name="tolerance_exhaust">Выпуск %1$.2f–%2$.2f мм</string>
+
+    <!-- Новыя радкі для актуальнага Material 3 UI -->
+    <string name="back">Назад</string>
+    <string name="calculate">Разлічыць</string>
+    <string name="unit_mm">мм</string>
+    <string name="vehicles_count">Транспарт: %1$d</string>
+    <string name="never_checked">Яшчэ не правяраўся</string>
+    <string name="action_keep">Пакінуць</string>
+    <string name="action_move">Пераставіць</string>
+    <string name="action_replace">Замяніць</string>
+
+    <!-- Памылкі разліку і валідацыі -->
+    <string name="error_no_measurements">Дадайце хаця б адно вымярэнне</string>
+    <string name="error_invalid_clearance">Клапан %1$d: зазор не вымераны</string>
+    <string name="error_invalid_shim">Клапан %1$d: памер шайбы не вымераны</string>
+    <string name="error_duplicate_valves">Адзін і той жа нумар клапана сустракаецца некалькі разоў</string>
+    <string name="error_invalid_intake_spec">Некарэктны допуск упуску: праверце мінімум і максімум</string>
+    <string name="error_invalid_exhaust_spec">Некарэктны допуск выпуску: праверце мінімум і максімум</string>
+    <string name="error_vehicle_not_found">Транспарт не знойдзены — магчыма, ён быў выдалены</string>
+    <string name="error_save_failed">Не ўдалося захаваць сеанс. Паспрабуйце яшчэ раз</string>
+    <string name="error_delete_failed">Не ўдалося выдаліць. Паспрабуйце яшчэ раз</string>
+    <string name="error_required">Абавязковае поле</string>
+    <string name="error_invalid_year">Год павінен быць паміж %1$d і %2$d</string>
+    <string name="error_invalid_number">Увядзіце лік</string>
+    <string name="error_limits_not_positive">Значэнні павінны быць большыя за нуль</string>
+    <string name="error_limits_min_above_max">Мінімум не можа быць большы за максімум</string>
+    <string name="error_limits_out_of_range">Занадта вялікі зазор — праверце адзінкі (мм)</string>
+
+    <!-- Выдаленне і пацверджанні -->
+    <string name="cancel">Адмена</string>
+    <string name="delete_confirm">Выдаліць</string>
+    <string name="delete_vehicle">Выдаліць транспарт</string>
+    <string name="delete_vehicle_title">Выдаліць транспарт?</string>
+    <string name="delete_vehicle_message">Транспарт і ўся гісторыя яго вымярэнняў будуць выдалены беззваротна.</string>
+
+    <!-- Выбар і выдаленне вымярэнняў -->
+    <string name="selected_count">Выбрана: %1$d</string>
+    <string name="delete_measurements">Выдаліць вымярэнні</string>
+    <string name="delete_measurements_title">Выдаліць выбраныя вымярэнні?</string>
+    <string name="delete_measurements_message">Выбраныя запісы вымярэнняў і іх замеры будуць выдалены беззваротна.</string>
+
+    <!-- Інструкцыі -->
+    <string name="shim_source_valve">Узяць шайбу з клапана %1$d</string>
+
+    <!-- Двухэтапнае вымярэнне -->
+    <string name="stage_clearances_title">Зазоры (мм)</string>
+    <string name="stage_shims_title">Таўшчыня шайбаў (мм)</string>
+    <string name="save_draft">Захаваць</string>
+    <string name="resume_measurement">Працягнуць</string>
+    <string name="draft_badge">Не завершана</string>
+    <string name="badge_needs_adjustment">Патрабуецца рэгуляванне</string>
+    <string name="badge_adjusted">Адрэгулявана</string>
+    <string name="action_adjust">Рэгуляваць</string>
+    <string name="draft_stage_clearances">Этап 1 з 2 · зазоры</string>
+    <string name="measured_clearance_value">Зазор: %1$.2f мм</string>
+    <string name="clearance_not_measured">Зазор не вымераны</string>
+    <string name="no_adjustment_required">Рэгуляванне не патрабуецца</string>
+
+    <!-- Графічны ўвод замеру -->
+    <string name="previous_valve">Папярэдні клапан</string>
+    <string name="next_valve">Наступны клапан</string>
+    <string name="decrease_by">Паменшыць на %1$.2f мм</string>
+    <string name="increase_by">Павялічыць на %1$.2f мм</string>
+    <string name="erase_last_digit">Сцерці апошнюю лічбу</string>
+    <string name="tap_valve_hint">Выберыце клапан на схеме</string>
+
+    <!-- Парадак работ -->
+    <string name="work_plan_title">Парадак работ</string>
+    <string name="work_plan_preparation">Падрыхтоўка</string>
+    <string name="work_plan_removal">Зняцце шайбаў</string>
+    <string name="work_plan_installation">Устаноўка шайбаў</string>
+    <string name="work_plan_kept">Без змен</string>
+    <string name="work_plan_finishing">Зборка і праверка</string>
+    <string name="work_plan_valve_details">Па клапанах</string>
+    <string name="step_number">%1$d.</string>
+    <string name="work_step_cold_engine">Працуйце на халодным рухавіку — да канца рэгулявання рухавік не запускайце.</string>
+    <string name="work_step_battery">Адключыце мінусавую клему акумулятара.</string>
+    <string name="work_step_cover">Зніміце клапанную вечка і ахоўны кажух прывада ГРМ; пракладку вечка пры зборцы пастаўце новую.</string>
+    <string name="work_step_timing">Выставіце 1-ы цыліндр у ВМТ такту сціску па метках, затым зніміце рэмень або ланцуг і размеркавальны вал.</string>
+    <string name="work_step_tray">Падгатуйце латок з подпісамі: кожная знятая шайба маркіруецца нумарам клапана.</string>
+    <string name="work_step_buy">Купіце загадзя новыя шайбы: %1$s мм.</string>
+    <string name="work_step_remove_for">Клапан %1$d: зніміце шайбу %2$s мм — яна пойдзе на клапан %3$d.</string>
+    <string name="work_step_remove_spare">Клапан %1$d: зніміце шайбу %2$s мм — яна больш не спатрэбіцца, пакіньце як запасную.</string>
+    <string name="work_step_install_moved">Клапан %1$d: пастаўце шайбу %2$s мм, знятую з клапана %3$d; зазор будзе каля %4$.2f мм.</string>
+    <string name="work_step_install_new">Клапан %1$d: пастаўце новую шайбу %2$s мм; зазор будзе каля %3$.2f мм.</string>
+    <string name="work_step_keep">Клапан %1$d: не чапайце шайбу %2$s мм — зазор %3$.2f мм ужо ў допуску.</string>
+    <string name="work_step_cam">Усталюйце размеркавальны вал, рэмень або ланцуг і выставіце фазы строга па метках; адрэгулюйце нацяжэнне.</string>
+    <string name="work_step_rotate">Праварыце каленчаты вал на два абароты і паўторна замерыце зазоры — усе клапаны павінны трапіць у допуск.</string>
+    <string name="work_step_finish">Пастаўце новую пракладку клапаннай вечкі, падключыце акумулятар, запусціце рухавік і праверце яго працу.</string>
+    <string name="new_shim_unavailable">Увага: шайбы %1$s мм няма ў асартыменце (%2$s…%3$s мм) — праверце замер</string>
+    <string name="work_step_install_unavailable">Клапан %1$d: патрэбна шайба %2$s мм — такога памеру няма ў асартыменце (%3$s…%4$s мм). Праверце замер і разлічыце нанова.</string>
 </resources>

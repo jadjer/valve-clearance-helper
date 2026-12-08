@@ -1,103 +1,89 @@
 package by.jadjer.valveclearance.ui.screen
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import by.jadjer.valveclearance.R
 import by.jadjer.valveclearance.domain.repository.ValveClearanceRepository
+import by.jadjer.valveclearance.ui.common.BottomActionBar
+import by.jadjer.valveclearance.ui.common.PrimaryActionButton
 import by.jadjer.valveclearance.ui.component.AppScaffold
+import by.jadjer.valveclearance.ui.component.ErrorText
+import by.jadjer.valveclearance.ui.component.FormCard
+import by.jadjer.valveclearance.ui.component.SectionHeader
 import by.jadjer.valveclearance.ui.component.TwoFloatInputsInRow
 import by.jadjer.valveclearance.ui.viewmodel.ServiceLimitsViewModel
-import by.jadjer.valveclearance.ui.viewmodel.ServiceLimitsViewModelFactory
 
 @Composable
 fun ServiceLimitsScreen(
     repository: ValveClearanceRepository,
     onNext: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     val viewModel: ServiceLimitsViewModel = viewModel(
-        factory = ServiceLimitsViewModelFactory(repository),
+        factory = viewModelFactory {
+            initializer { ServiceLimitsViewModel(repository) }
+        },
     )
-
-    val intakeMin by viewModel.intakeClearanceMin.collectAsStateWithLifecycle()
-    val intakeMax by viewModel.intakeClearanceMax.collectAsStateWithLifecycle()
-    val exhaustMin by viewModel.exhaustClearanceMin.collectAsStateWithLifecycle()
-    val exhaustMax by viewModel.exhaustClearanceMax.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     AppScaffold(
         title = stringResource(R.string.service_limits),
-        onBack = onBack
+        onBack = onBack,
+        bottomBar = {
+            BottomActionBar {
+                PrimaryActionButton(
+                    text = stringResource(R.string.next),
+                    // Уходим дальше только если допуски действительно записаны:
+                    // иначе в репозитории остались бы прежние значения.
+                    onClick = { if (viewModel.save()) onNext() },
+                    enabled = state.isValid,
+                )
+            }
+        },
     ) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column {
+            FormCard {
+                SectionHeader(stringResource(R.string.intake))
                 TwoFloatInputsInRow(
                     label1 = stringResource(R.string.intake_min),
-                    value1 = intakeMin,
+                    value1 = state.intake.min,
                     label2 = stringResource(R.string.intake_max),
-                    value2 = intakeMax,
-                    onValueChange = { min, max ->
-                        viewModel.setIntakeClearanceMin(min)
-                        viewModel.setIntakeClearanceMax(max)
-                    },
+                    value2 = state.intake.max,
+                    onValueChange = viewModel::setIntakeLimits,
+                    isError1 = state.intake.error != null,
+                    isError2 = state.intake.error != null,
                 )
-                TwoFloatInputsInRow(
-                    label1 = stringResource(R.string.exhaust_min),
-                    value1 = exhaustMin,
-                    label2 = stringResource(R.string.exhaust_max),
-                    value2 = exhaustMax,
-                    onValueChange = { min, max ->
-                        viewModel.setExhaustClearanceMin(min)
-                        viewModel.setExhaustClearanceMax(max)
-                    },
-                )
+                ErrorText(error = state.intake.error)
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
-            
-            Button(
-                onClick = {
-                    if (viewModel.saveData()) {
-                        onNext()
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = viewModel.isValid()
-            ) {
-                Text(stringResource(R.string.next))
+            FormCard(modifier = Modifier.padding(top = 16.dp)) {
+                SectionHeader(stringResource(R.string.exhaust))
+                TwoFloatInputsInRow(
+                    label1 = stringResource(R.string.exhaust_min),
+                    value1 = state.exhaust.min,
+                    label2 = stringResource(R.string.exhaust_max),
+                    value2 = state.exhaust.max,
+                    onValueChange = viewModel::setExhaustLimits,
+                    isError1 = state.exhaust.error != null,
+                    isError2 = state.exhaust.error != null,
+                )
+                ErrorText(error = state.exhaust.error)
             }
         }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ServiceLimitsScreenPreview() {
-    val mockRepo = object : ValveClearanceRepository {
-        override val cylinders = kotlinx.coroutines.flow.MutableStateFlow(4)
-        override val intakeValves = kotlinx.coroutines.flow.MutableStateFlow(2)
-        override val exhaustValves = kotlinx.coroutines.flow.MutableStateFlow(2)
-        override val measurements = kotlinx.coroutines.flow.MutableStateFlow(emptyList<by.jadjer.shimcalculator.models.ValveMeasurement>())
-        override val specification = kotlinx.coroutines.flow.MutableStateFlow(by.jadjer.shimcalculator.models.ValveSpecification(0.1f, 0.2f, 0.2f, 0.3f))
-        override fun setEngineData(cylinders: Int, intakeValves: Int, exhaustValves: Int) {}
-        override fun setClearanceLimit(intakeMin: Float, intakeMax: Float, exhaustMin: Float, exhaustMax: Float) {}
-        override fun updateMeasuredValue(valveNumber: Int, clearance: Float, shim: Float) {}
-        override fun getAdjustedValves(): List<by.jadjer.shimcalculator.models.Instruction> = emptyList()
-        override fun reset() {}
-    }
-    ServiceLimitsScreen(repository = mockRepo, onNext = {}, onBack = {})
 }

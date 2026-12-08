@@ -1,88 +1,161 @@
 package by.jadjer.shimcalculator
 
+import by.jadjer.shimcalculator.exceptions.ClearanceError
+import by.jadjer.shimcalculator.exceptions.ClearanceException
 import by.jadjer.shimcalculator.models.ActionType
 import by.jadjer.shimcalculator.models.Instruction
 import by.jadjer.shimcalculator.models.Shim
 import by.jadjer.shimcalculator.models.ValveForAdjustment
+import by.jadjer.shimcalculator.models.ValveSpecification
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+/**
+ * Подбирает, какую шайбу поставить на каждый клапан.
+ *
+ * Алгоритм двухпроходный и детерминированный:
+ *
+ * 1. Сначала все клапаны, чей зазор уже в допуске, получают [ActionType.KEEP].
+ *    Их шайбы сразу резервируются и **не могут быть сняты** другими клапанами —
+ *    иначе «перестановка» ломала бы уже отрегулированный клапан.
+ * 2. Оставшиеся (вне допуска) клапаны по порядку пытаются взять подходящую шайбу
+ *    из свободного пула ([ActionType.MOVE], ближайшая к целевому размеру),
+ *    а если такой нет — получают новую шайбу идеального размера ([ActionType.REPLACE]).
+ *    Ассортимент проверяется только на этом шаге: перестановка существующей шайбы
+ *    допустима, даже если идеальный размер за пределы ассортимента выходит.
+ *
+ * Гарантия результата: зазор каждого клапана попадает в сервисный допуск.
+ */
 class ShimOptimizer {
 
     fun adjustValves(valves: List<ValveForAdjustment>): List<Instruction> {
-        val instructions = mutableListOf<Instruction>()
+        requireUniqueValveNumbers(valves)
 
-        val availableShims = valves.associate {
-            it.measurement.valveNumber to it.measurement.shim
-        }.toMutableMap()
+        // Номер клапана → его шайба. Порядок вставки сохраняется, поэтому результат воспроизводим.
+        val freeShims = valves
+            .associateTo(LinkedHashMap()) { it.measurement.valveNumber to it.measurement.shim }
 
-        valves.forEach { valve ->
-            val currentValveNumber = valve.measurement.valveNumber
-            val currentClearance = valve.measurement.clearance
-            val currentShim = valve.measurement.shim
-            val targetShimSize = valve.getTargetShimSize().roundTo0025()
+        // Проход 1: клапаны в допуске остаются как есть.
+        val kept = valves.filter { isWithinTolerance(it) }
+        kept.forEach { freeShims.remove(it.measurement.valveNumber) }
 
-            // 1. Try to KEEP the current shim if it's within limits
-            if (currentClearance in valve.getMinClearance()..valve.getMaxClearance()) {
-                // If it's still available (not taken by another valve)
-                if (availableShims.containsKey(currentValveNumber)) {
-                    instructions.add(
-                        Instruction(
-                            valve = valve,
-                            action = ActionType.KEEP,
-                            newShim = currentShim,
-                            newClearance = currentClearance
-                        )
-                    )
-                    availableShims.remove(currentValveNumber)
-                    return@forEach
-                }
-            }
+        // Проход 2: остальные клапаны регулируются.
+        val adjusted = valves
+            .filterNot { isWithinTolerance(it) }
+            .map { valve -> adjustValve(valve, freeShims) }
 
-            // 2. Try to MOVE a shim from another valve that gets us closest to target and within limits
-            val bestMoveEntry = availableShims
-                .filter { (_, shim) ->
-                    val newClearance = calculateNewClearance(currentClearance, currentShim.size, shim.size)
-                    newClearance in valve.getMinClearance()..valve.getMaxClearance()
-                }
-                .minByOrNull { (_, shim) -> abs(shim.size - targetShimSize) }
-
-            if (bestMoveEntry != null) {
-                val (sourceValveNumber, bestShim) = bestMoveEntry
-                instructions.add(
-                    Instruction(
-                        valve = valve,
-                        action = if (sourceValveNumber == currentValveNumber) ActionType.KEEP else ActionType.MOVE,
-                        newShim = bestShim,
-                        newClearance = calculateNewClearance(currentClearance, currentShim.size, bestShim.size)
-                    )
-                )
-                availableShims.remove(sourceValveNumber)
-                return@forEach
-            }
-
-            // 3. If no suitable shim found, REPLACE with the ideal one
-            val resultClearanceAfterReplace = calculateNewClearance(currentClearance, currentShim.size, targetShimSize)
-            instructions.add(
-                Instruction(
-                    valve = valve,
-                    action = ActionType.REPLACE,
-                    newShim = Shim(currentValveNumber, targetShimSize),
-                    newClearance = resultClearanceAfterReplace
-                )
-            )
-            // If we decided to REPLACE, we should still "use up" the current shim if it was available, 
-            // but actually we don't HAVE to. The old shim is now a spare.
+        // Возвращаем инструкции в порядке клапанов, как их вводил пользователь.
+        val byNumber: Map<Int, Instruction> = buildMap {
+            kept.forEach { valve -> put(valve.measurement.valveNumber, keepInstruction(valve)) }
+            adjusted.forEach { instruction -> put(instruction.valve.measurement.valveNumber, instruction) }
         }
 
-        return instructions
+        return valves
+            .map { valve -> byNumber.getValue(valve.measurement.valveNumber) }
+            .also { ensureAllWithinTolerance(it) }
     }
 
-    private fun Float.roundTo0025(): Float {
-        return (this * 40).roundToInt() / 40f
+    private fun isWithinTolerance(valve: ValveForAdjustment): Boolean =
+        valve.isWithinTolerance(valve.measurement.clearance)
+
+    private fun keepInstruction(valve: ValveForAdjustment): Instruction {
+        val measurement = valve.measurement
+        return Instruction(
+            valve = valve,
+            action = ActionType.KEEP,
+            newShim = measurement.shim,
+            newClearance = measurement.clearance,
+        )
     }
 
-    private fun calculateNewClearance(currentClearance: Float, currentShimSize: Float, newShimSize: Float): Float {
-        return currentClearance + (currentShimSize - newShimSize)
+    /**
+     * Регулирует один клапан: переставляет чужую шайбу или ставит новую.
+     *
+     * @param freeShims пул доступных шайб; выбранная шайба из него удаляется.
+     */
+    private fun adjustValve(
+        valve: ValveForAdjustment,
+        freeShims: MutableMap<Int, Shim>,
+    ): Instruction {
+        val measurement = valve.measurement
+        val targetShimSize = valve.getTargetShimSize().roundToShimStep()
+
+        // Своя шайба клапана тоже лежит в пуле, но она не меняет зазор,
+        // поэтому проверка «попали в допуск» отсеивает её автоматически.
+        //
+        // Перестановка ищется раньше проверки ассортимента: идеальный размер
+        // может выходить за пределы заказываемых, но свободная шайба из пула
+        // способна дать зазор в допуске — терять такое решение нельзя.
+        val bestMove = freeShims
+            .filterValues { shim ->
+                valve.isWithinTolerance(
+                    calculateNewClearance(measurement.clearance, measurement.shim.size, shim.size),
+                )
+            }
+            .minByOrNull { entry -> abs(entry.value.size - targetShimSize) }
+
+        if (bestMove != null) {
+            freeShims.remove(bestMove.key)
+            return Instruction(
+                valve = valve,
+                action = ActionType.MOVE,
+                newShim = Shim(valveNumber = measurement.valveNumber, size = bestMove.value.size),
+                newClearance = calculateNewClearance(
+                    measurement.clearance,
+                    measurement.shim.size,
+                    bestMove.value.size,
+                ),
+                sourceValveNumber = bestMove.key,
+            )
+        }
+
+        // Подходящей шайбы нет — ставим новую. Старая остаётся в пуле как запасная.
+        //
+        // Расчётный размер может не существовать: тогда замер на этом клапане,
+        // скорее всего, ошибочен. Но из-за одного сомнительного клапана нельзя
+        // терять инструкции по остальным — отдаём ближайший размер и помечаем его.
+        return Instruction(
+            valve = valve,
+            action = ActionType.REPLACE,
+            newShim = Shim(valveNumber = measurement.valveNumber, size = targetShimSize),
+            newClearance = calculateNewClearance(
+                measurement.clearance,
+                measurement.shim.size,
+                targetShimSize,
+            ),
+            isShimAvailable = targetShimSize in valve.specification.shimRange,
+        )
     }
+
+    private fun requireUniqueValveNumbers(valves: List<ValveForAdjustment>) {
+        val numbers = valves.map { it.measurement.valveNumber }
+        if (numbers.size != numbers.toSet().size) {
+            throw ClearanceException(ClearanceError.DUPLICATE_VALVE_NUMBERS)
+        }
+    }
+
+    private fun ensureAllWithinTolerance(instructions: List<Instruction>) {
+        // Инструкции с несуществующим размером шайбы не проверяются: такой шайбы
+        // нет, и зазор для неё — справочная величина, а не обещание.
+        instructions.firstOrNull {
+            it.isShimAvailable && !it.valve.isWithinTolerance(it.newClearance)
+        }?.let { broken ->
+            throw IllegalStateException(
+                "Adjustment for valve ${broken.valve.measurement.valveNumber} is out of tolerance: " +
+                    "${broken.newClearance}",
+            )
+        }
+    }
+
+    /** Округляет размер шайбы до шага ассортимента. */
+    private fun Float.roundToShimStep(): Float {
+        val steps = (this / ValveSpecification.SHIM_STEP).roundToInt()
+        return steps * ValveSpecification.SHIM_STEP
+    }
+
+    private fun calculateNewClearance(
+        currentClearance: Float,
+        currentShimSize: Float,
+        newShimSize: Float,
+    ): Float = currentClearance + (currentShimSize - newShimSize)
 }

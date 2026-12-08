@@ -1,79 +1,68 @@
 package by.jadjer.valveclearance.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import by.jadjer.valveclearance.domain.repository.ValveClearanceRepository
-import by.jadjer.valveclearance.domain.repository.VehicleRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
 
-class EngineParamsViewModel(
-    private val repository: ValveClearanceRepository,
-    private val vehicleRepository: VehicleRepository? = null,
-    private val vehicleId: Long = -1L
-) : ViewModel() {
+/**
+ * Состояние формы параметров двигателя.
+ *
+ * Три числа описывают одну конфигурацию, поэтому и лежат вместе: экран читает
+ * согласованный снимок формы, а не три независимых потока. Начальные значения
+ * берутся из репозитория — умолчаний в конструкторе нет намеренно, чтобы не
+ * держать второй набор «правильных» чисел рядом с сохранёнными.
+ *
+ * @param cylinders число цилиндров.
+ * @param intakeValves впускных клапанов на цилиндр.
+ * @param exhaustValves выпускных клапанов на цилиндр.
+ */
+data class EngineParamsUiState(
+    val cylinders: Int,
+    val intakeValves: Int,
+    val exhaustValves: Int,
+)
 
-    private val _cylinders = MutableStateFlow(repository.cylinders.value)
-    private val _intakeValves = MutableStateFlow(repository.intakeValves.value)
-    private val _exhaustValves = MutableStateFlow(repository.exhaustValves.value)
+/**
+ * Форма параметров двигателя.
+ *
+ * Один `StateFlow` вместо трёх, как и в [ServiceLimitsViewModel]: форма
+ * заполняется целиком, и сохранение всех трёх значений — одна запись. Пока потоков было
+ * три, экран собирал состояние из трёх подписок и мог получить снимок из разных
+ * кадров, а [saveData] читал три значения по отдельности.
+ */
+class EngineParamsViewModel(private val repository: ValveClearanceRepository) : ViewModel() {
 
-    val cylinders: StateFlow<Int> = _cylinders.asStateFlow()
-    val intakeValves: StateFlow<Int> = _intakeValves.asStateFlow()
-    val exhaustValves: StateFlow<Int> = _exhaustValves.asStateFlow()
-
-    init {
-        if (vehicleId != -1L && vehicleRepository != null) {
-            viewModelScope.launch {
-                vehicleRepository.getVehicleById(vehicleId)?.let { vehicle ->
-                    val cylinder = vehicle.engine.cylinders.firstOrNull()
-                    _cylinders.value = vehicle.engine.cylinders.size
-                    _intakeValves.value = cylinder?.intakePerCylinder ?: 1
-                    _exhaustValves.value = cylinder?.exhaustPerCylinder ?: 1
-                    
-                    // Also auto-save to measurement repo
-                    repository.setEngineData(_cylinders.value, _intakeValves.value, _exhaustValves.value)
-                    repository.setClearanceLimit(
-                        vehicle.specification.intakeMin,
-                        vehicle.specification.intakeMax,
-                        vehicle.specification.exhaustMin,
-                        vehicle.specification.exhaustMax
-                    )
-                }
-            }
-        }
-    }
+    private val _state = MutableStateFlow(
+        EngineParamsUiState(
+            cylinders = repository.cylinders.value,
+            intakeValves = repository.intakeValves.value,
+            exhaustValves = repository.exhaustValves.value,
+        ),
+    )
+    val state: StateFlow<EngineParamsUiState> = _state.asStateFlow()
 
     fun setCylinders(value: Int) {
-        _cylinders.value = value
+        _state.update { it.copy(cylinders = value) }
     }
 
     fun setIntakeValves(value: Int) {
-        _intakeValves.value = value
+        _state.update { it.copy(intakeValves = value) }
     }
 
     fun setExhaustValves(value: Int) {
-        _exhaustValves.value = value
+        _state.update { it.copy(exhaustValves = value) }
     }
 
-    fun saveData() : Boolean {
-        repository.setEngineData(_cylinders.value, _intakeValves.value, _exhaustValves.value)
-        return true
-    }
-}
-
-class EngineParamsViewModelFactory(
-    private val repository: ValveClearanceRepository,
-    private val vehicleRepository: VehicleRepository? = null,
-    private val vehicleId: Long = -1L
-) : ViewModelProvider.Factory {
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(EngineParamsViewModel::class.java)) {
-            @Suppress("UNCHECKED_CAST")
-            return EngineParamsViewModel(repository, vehicleRepository, vehicleId) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
+    /** Переносит параметры формы в репозиторий: все три числа одной записью. */
+    fun saveData() {
+        val current = _state.value
+        repository.setEngineData(
+            cylinders = current.cylinders,
+            intakeValves = current.intakeValves,
+            exhaustValves = current.exhaustValves,
+        )
     }
 }

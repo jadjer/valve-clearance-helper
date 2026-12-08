@@ -6,76 +6,106 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import by.jadjer.valveclearance.R
+import by.jadjer.valveclearance.domain.model.Cylinder
+import by.jadjer.valveclearance.domain.model.Engine
 import by.jadjer.valveclearance.domain.model.Vehicle
+import by.jadjer.valveclearance.ui.component.vehicle.displayName
+import by.jadjer.valveclearance.ui.component.vehicle.engineSummary
+import by.jadjer.valveclearance.ui.icon.AppIcons
+import by.jadjer.valveclearance.ui.theme.ValveClearanceTheme
 import by.jadjer.valveclearance.utils.formatTimestamp
+import by.jadjer.shimcalculator.models.ValveSpecification
 
+/**
+ * Карточка транспорта в списке: марка, модель, год и дата последней проверки.
+ */
 @Composable
 fun VehicleItem(
     vehicle: Vehicle,
-    lastCheck: Long,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val formattedDate = remember(lastCheck) { if (lastCheck > 0) formatTimestamp(lastCheck) else "Never" }
+    val lastCheck = vehicle.lastCheckTimestamp
+    val lastCheckText = if (lastCheck > 0) {
+        formatTimestamp(lastCheck)
+    } else {
+        stringResource(R.string.never_checked)
+    }
 
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
             .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+        shape = MaterialTheme.shapes.large,
     ) {
-        Column(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth()
+        Row(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(text = vehicle.brand, style = MaterialTheme.typography.titleLarge)
-                Text(text = vehicle.year.toString(), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = vehicle.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = vehicle.engineSummary(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = lastCheckText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(text = vehicle.model, style = MaterialTheme.typography.bodyMedium)
-                Text(text = formattedDate, style = MaterialTheme.typography.bodyMedium)
-            }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = AppIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview
 @Composable
-fun VehicleItemPreview() {
-    val now = System.currentTimeMillis()
-
-    VehicleItem(
-        vehicle = Vehicle(
-            brand = "Honda",
-            model = "XL1000V Varadero",
-            year = 2008,
-            engine = by.jadjer.valveclearance.domain.model.Engine(
-                listOf(by.jadjer.valveclearance.domain.model.Cylinder(2, 2))
+private fun VehicleItemPreview() {
+    ValveClearanceTheme(dynamicColor = false) {
+        VehicleItem(
+            vehicle = Vehicle(
+                brand = "Honda",
+                model = "XL1000V Varadero",
+                year = 2008,
+                engine = Engine(listOf(Cylinder(2, 2))),
+                specification = ValveSpecification(0.15f, 0.20f, 0.20f, 0.25f),
             ),
-            specification = by.jadjer.shimcalculator.models.ValveSpecification(0.15f, 0.20f, 0.20f, 0.25f)
-        ),
-        lastCheck = now,
-    )
+            onClick = {},
+        )
+    }
 }

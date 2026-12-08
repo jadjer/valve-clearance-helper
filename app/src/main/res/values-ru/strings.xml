@@ -15,13 +15,10 @@
     <string name="save_vehicle">Сохранить транспорт</string>
     <string name="engine_params">Параметры двигателя</string>
     <string name="next">Далее</string>
-    <string name="measured_clearances">Измеренные зазоры (мм)</string>
     <string name="save_and_finish">Сохранить и завершить</string>
+    <string name="finish">Завершить</string>
     <string name="adjustment_instructions">Инструкции по регулировке</string>
-    <string name="session_details">Детали измерения</string>
     <string name="valve_number">Клапан %1$d</string>
-    <string name="clearance_value">Зазор: %1$.2f мм</string>
-    <string name="shim_value">Шайба: %1$.2f мм</string>
     <string name="measurement_history">История измерений</string>
     <string name="no_measurements">Измерения для этого транспорта не найдены.</string>
     <string name="my_vehicles">Мой транспорт</string>
@@ -31,14 +28,111 @@
     <string name="start">Начать</string>
     <string name="current_clearance">Текущий зазор: %1$.2f мм</string>
     <string name="target_clearance">Целевой зазор: %1$.2f мм</string>
-    <string name="new_shim_size">Размер новой шайбы: %1$.2f мм</string>
+    <string name="new_shim_size">Размер новой шайбы: %1$s мм</string>
     <string name="num_cylinders">Количество цилиндров</string>
     <string name="intake_valves_per_cyl">Впускных клапанов на цилиндр</string>
     <string name="exhaust_valves_per_cyl">Выпускных клапанов на цилиндр</string>
     <string name="decrease">Уменьшить</string>
     <string name="increase">Увеличить</string>
     <string name="new_measurement">Новое измерение</string>
-    <string name="shim">Шайба</string>
-    <string name="delete">Удалить</string>
     <string name="edit">Редактировать</string>
+    <string name="valve_positions">Расположение клапанов</string>
+    <string name="measured_count">Измерено %1$d из %2$d</string>
+    <string name="intake">Впуск</string>
+    <string name="exhaust">Выпуск</string>
+    <string name="status_within_tolerance">В норме</string>
+    <string name="status_out_of_tolerance">Вне допуска</string>
+    <string name="tolerance_intake">Впуск %1$.2f–%2$.2f мм</string>
+    <string name="tolerance_exhaust">Выпуск %1$.2f–%2$.2f мм</string>
+
+    <!-- Новые строки для актуального Material 3 UI -->
+    <string name="back">Назад</string>
+    <string name="calculate">Рассчитать</string>
+    <string name="unit_mm">мм</string>
+    <string name="vehicles_count">Транспорт: %1$d</string>
+    <string name="never_checked">Ещё не проверялся</string>
+    <string name="action_keep">Оставить</string>
+    <string name="action_move">Переставить</string>
+    <string name="action_replace">Заменить</string>
+
+    <!-- Ошибки расчёта и валидации -->
+    <string name="error_no_measurements">Добавьте хотя бы один замер</string>
+    <string name="error_invalid_clearance">Клапан %1$d: зазор не измерен</string>
+    <string name="error_invalid_shim">Клапан %1$d: размер шайбы не измерен</string>
+    <string name="error_duplicate_valves">Один и тот же номер клапана встречается несколько раз</string>
+    <string name="error_invalid_intake_spec">Некорректный допуск впуска: проверьте минимум и максимум</string>
+    <string name="error_invalid_exhaust_spec">Некорректный допуск выпуска: проверьте минимум и максимум</string>
+    <string name="error_vehicle_not_found">Транспорт не найден — возможно, он был удалён</string>
+    <string name="error_save_failed">Не удалось сохранить сессию. Попробуйте ещe раз</string>
+    <string name="error_delete_failed">Не удалось удалить. Попробуйте ещё раз</string>
+    <string name="error_required">Обязательное поле</string>
+    <string name="error_invalid_year">Год должен быть между %1$d и %2$d</string>
+    <string name="error_invalid_number">Введите число</string>
+    <string name="error_limits_not_positive">Значения должны быть больше нуля</string>
+    <string name="error_limits_min_above_max">Минимум не может быть больше максимума</string>
+    <string name="error_limits_out_of_range">Слишком большой зазор — проверьте единицы (мм)</string>
+
+    <!-- Удаление и подтверждения -->
+    <string name="cancel">Отмена</string>
+    <string name="delete_confirm">Удалить</string>
+    <string name="delete_vehicle">Удалить транспорт</string>
+    <string name="delete_vehicle_title">Удалить транспорт?</string>
+    <string name="delete_vehicle_message">Транспорт и вся история его измерений будут удалены безвозвратно.</string>
+
+    <!-- Выбор и удаление измерений -->
+    <string name="selected_count">Выбрано: %1$d</string>
+    <string name="delete_measurements">Удалить измерения</string>
+    <string name="delete_measurements_title">Удалить выбранные измерения?</string>
+    <string name="delete_measurements_message">Выбранные записи измерений и их замеры будут удалены безвозвратно.</string>
+
+    <!-- Инструкции -->
+    <string name="shim_source_valve">Взять шайбу с клапана %1$d</string>
+
+    <!-- Двухэтапный замер -->
+    <string name="stage_clearances_title">Зазоры (мм)</string>
+    <string name="stage_shims_title">Толщина шайб (мм)</string>
+    <string name="save_draft">Сохранить</string>
+    <string name="resume_measurement">Продолжить</string>
+    <string name="draft_badge">Не завершено</string>
+    <string name="badge_needs_adjustment">Нужна регулировка</string>
+    <string name="badge_adjusted">Отрегулировано</string>
+    <string name="action_adjust">Регулировать</string>
+    <string name="draft_stage_clearances">Этап 1 из 2 · зазоры</string>
+    <string name="measured_clearance_value">Зазор: %1$.2f мм</string>
+    <string name="clearance_not_measured">Зазор не измерен</string>
+    <string name="no_adjustment_required">Регулировка не требуется</string>
+
+    <!-- Графический ввод замера -->
+    <string name="previous_valve">Предыдущий клапан</string>
+    <string name="next_valve">Следующий клапан</string>
+    <string name="decrease_by">Уменьшить на %1$.2f мм</string>
+    <string name="increase_by">Увеличить на %1$.2f мм</string>
+    <string name="erase_last_digit">Стереть последнюю цифру</string>
+    <string name="tap_valve_hint">Выберите клапан на схеме</string>
+
+    <!-- Порядок работ -->
+    <string name="work_plan_title">Порядок работ</string>
+    <string name="work_plan_preparation">Подготовка</string>
+    <string name="work_plan_removal">Снятие шайб</string>
+    <string name="work_plan_installation">Установка шайб</string>
+    <string name="work_plan_kept">Без изменений</string>
+    <string name="work_plan_finishing">Сборка и проверка</string>
+    <string name="work_plan_valve_details">По клапанам</string>
+    <string name="step_number">%1$d.</string>
+    <string name="work_step_cold_engine">Работайте на холодном двигателе — до конца регулировки мотор не запускайте.</string>
+    <string name="work_step_battery">Отключите минусовую клемму аккумулятора.</string>
+    <string name="work_step_cover">Снимите клапанную крышку и защитный кожух привода ГРМ; прокладку крышки при сборке поставьте новую.</string>
+    <string name="work_step_timing">Выставьте 1-й цилиндр в ВМТ такта сжатия по меткам, затем снимите ремень или цепь и распределительный вал.</string>
+    <string name="work_step_tray">Приготовьте лоток с подписями: каждая снятая шайба маркируется номером клапана.</string>
+    <string name="work_step_buy">Купите заранее новые шайбы: %1$s мм.</string>
+    <string name="work_step_remove_for">Клапан %1$d: снимите шайбу %2$s мм — она пойдёт на клапан %3$d.</string>
+    <string name="work_step_remove_spare">Клапан %1$d: снимите шайбу %2$s мм — она больше не понадобится, оставьте как запасную.</string>
+    <string name="work_step_install_moved">Клапан %1$d: поставьте шайбу %2$s мм, снятую с клапана %3$d; зазор будет около %4$.2f мм.</string>
+    <string name="work_step_install_new">Клапан %1$d: поставьте новую шайбу %2$s мм; зазор будет около %3$.2f мм.</string>
+    <string name="work_step_keep">Клапан %1$d: не трогайте шайбу %2$s мм — зазор %3$.2f мм уже в допуске.</string>
+    <string name="work_step_cam">Установите распределительный вал, ремень или цепь и выставьте фазы строго по меткам; отрегулируйте натяжение.</string>
+    <string name="work_step_rotate">Проверните коленвал на два оборота и повторно замерьте зазоры — все клапаны должны попасть в допуск.</string>
+    <string name="work_step_finish">Поставьте новую прокладку клапанной крышки, подключите аккумулятор, запустите двигатель и проверьте его работу.</string>
+    <string name="new_shim_unavailable">Внимание: шайбы %1$s мм нет в ассортименте (%2$s…%3$s мм) — проверьте замер</string>
+    <string name="work_step_install_unavailable">Клапан %1$d: нужна шайба %2$s мм — такого размера нет в ассортименте (%3$s…%4$s мм). Проверьте замер и рассчитайте заново.</string>
 </resources>

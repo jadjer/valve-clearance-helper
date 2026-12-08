@@ -15,13 +15,10 @@
     <string name="save_vehicle">Save Vehicle</string>
     <string name="engine_params">Engine Parameters</string>
     <string name="next">Next</string>
-    <string name="measured_clearances">Measured Clearances (mm)</string>
     <string name="save_and_finish">Save and Finish</string>
+    <string name="finish">Finish</string>
     <string name="adjustment_instructions">Adjustment Instructions</string>
-    <string name="session_details">Session Details</string>
     <string name="valve_number">Valve %1$d</string>
-    <string name="clearance_value">Clearance: %1$.2f mm</string>
-    <string name="shim_value">Shim: %1$.2f mm</string>
     <string name="measurement_history">Measurement History</string>
     <string name="no_measurements">No measurements found for this vehicle.</string>
     <string name="my_vehicles">My Vehicles</string>
@@ -31,14 +28,111 @@
     <string name="start">Start</string>
     <string name="current_clearance">Current clearance: %1$.2f mm</string>
     <string name="target_clearance">Target clearance: %1$.2f mm</string>
-    <string name="new_shim_size">New shim size: %1$.2f mm</string>
+    <string name="new_shim_size">New shim size: %1$s mm</string>
     <string name="num_cylinders">Number of cylinders</string>
     <string name="intake_valves_per_cyl">Intake valves per cylinder</string>
     <string name="exhaust_valves_per_cyl">Exhaust valves per cylinder</string>
     <string name="decrease">Decrease</string>
     <string name="increase">Increase</string>
     <string name="new_measurement">New Measurement</string>
-    <string name="shim">Shim</string>
-    <string name="delete">Delete</string>
     <string name="edit">Edit</string>
+    <string name="valve_positions">Valve layout</string>
+    <string name="measured_count">Measured %1$d of %2$d</string>
+    <string name="intake">Intake</string>
+    <string name="exhaust">Exhaust</string>
+    <string name="status_within_tolerance">In tolerance</string>
+    <string name="status_out_of_tolerance">Out of tolerance</string>
+    <string name="tolerance_intake">Intake %1$.2f–%2$.2f mm</string>
+    <string name="tolerance_exhaust">Exhaust %1$.2f–%2$.2f mm</string>
+
+    <!-- Новые строки для актуального Material 3 UI -->
+    <string name="back">Back</string>
+    <string name="calculate">Calculate</string>
+    <string name="unit_mm">mm</string>
+    <string name="vehicles_count">Vehicles: %1$d</string>
+    <string name="never_checked">Not checked yet</string>
+    <string name="action_keep">Keep</string>
+    <string name="action_move">Move</string>
+    <string name="action_replace">Replace</string>
+
+    <!-- Ошибки расчёта и валидации -->
+    <string name="error_no_measurements">Add at least one measurement</string>
+    <string name="error_invalid_clearance">Valve %1$d: clearance is not measured</string>
+    <string name="error_invalid_shim">Valve %1$d: shim size is not measured</string>
+    <string name="error_duplicate_valves">The same valve number appears more than once</string>
+    <string name="error_invalid_intake_spec">Intake limits are invalid: check minimum and maximum</string>
+    <string name="error_invalid_exhaust_spec">Exhaust limits are invalid: check minimum and maximum</string>
+    <string name="error_vehicle_not_found">Vehicle not found — it may have been deleted</string>
+    <string name="error_save_failed">Could not save the session. Please try again</string>
+    <string name="error_delete_failed">Could not delete. Please try again</string>
+    <string name="error_required">Required field</string>
+    <string name="error_invalid_year">Year must be between %1$d and %2$d</string>
+    <string name="error_invalid_number">Enter a number</string>
+    <string name="error_limits_not_positive">Values must be greater than zero</string>
+    <string name="error_limits_min_above_max">Minimum cannot be greater than maximum</string>
+    <string name="error_limits_out_of_range">Clearance looks too large — check the units (mm)</string>
+
+    <!-- Удаление и подтверждения -->
+    <string name="cancel">Cancel</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="delete_vehicle">Delete vehicle</string>
+    <string name="delete_vehicle_title">Delete vehicle?</string>
+    <string name="delete_vehicle_message">The vehicle and its entire measurement history will be deleted permanently.</string>
+
+    <!-- Выбор и удаление измерений -->
+    <string name="selected_count">Selected: %1$d</string>
+    <string name="delete_measurements">Delete measurements</string>
+    <string name="delete_measurements_title">Delete selected measurements?</string>
+    <string name="delete_measurements_message">The selected measurement records and their readings will be deleted permanently.</string>
+
+    <!-- Инструкции -->
+    <string name="shim_source_valve">Take the shim from valve %1$d</string>
+
+    <!-- Двухэтапный замер -->
+    <string name="stage_clearances_title">Clearances (mm)</string>
+    <string name="stage_shims_title">Shim thickness (mm)</string>
+    <string name="save_draft">Save</string>
+    <string name="resume_measurement">Continue</string>
+    <string name="draft_badge">Unfinished</string>
+    <string name="badge_needs_adjustment">Adjustment needed</string>
+    <string name="badge_adjusted">Adjusted</string>
+    <string name="action_adjust">Adjust</string>
+    <string name="draft_stage_clearances">Stage 1 of 2 · clearances</string>
+    <string name="measured_clearance_value">Clearance: %1$.2f mm</string>
+    <string name="clearance_not_measured">Clearance not measured</string>
+    <string name="no_adjustment_required">No adjustment needed</string>
+
+    <!-- Графический ввод замера -->
+    <string name="previous_valve">Previous valve</string>
+    <string name="next_valve">Next valve</string>
+    <string name="decrease_by">Decrease by %1$.2f mm</string>
+    <string name="increase_by">Increase by %1$.2f mm</string>
+    <string name="erase_last_digit">Delete the last digit</string>
+    <string name="tap_valve_hint">Tap a valve on the layout</string>
+
+    <!-- Work order -->
+    <string name="work_plan_title">Work Order</string>
+    <string name="work_plan_preparation">Preparation</string>
+    <string name="work_plan_removal">Removing shims</string>
+    <string name="work_plan_installation">Installing shims</string>
+    <string name="work_plan_kept">Left as is</string>
+    <string name="work_plan_finishing">Assembly and check</string>
+    <string name="work_plan_valve_details">Valve by valve</string>
+    <string name="step_number">%1$d.</string>
+    <string name="work_step_cold_engine">Work on a cold engine — do not start it until the adjustment is finished.</string>
+    <string name="work_step_battery">Disconnect the battery negative terminal.</string>
+    <string name="work_step_cover">Remove the valve cover and the timing cover; fit a new cover gasket during assembly.</string>
+    <string name="work_step_timing">Bring cylinder 1 to TDC on the compression stroke by the marks, then remove the belt or chain and the camshaft.</string>
+    <string name="work_step_tray">Prepare a marked tray: label every removed shim with its valve number.</string>
+    <string name="work_step_buy">Buy in advance: %1$s mm.</string>
+    <string name="work_step_remove_for">Valve %1$d: remove the %2$s mm shim — it goes to valve %3$d.</string>
+    <string name="work_step_remove_spare">Valve %1$d: remove the %2$s mm shim — it is no longer needed, keep it as a spare.</string>
+    <string name="work_step_install_moved">Valve %1$d: fit the %2$s mm shim taken from valve %3$d; the clearance will be about %4$.2f mm.</string>
+    <string name="work_step_install_new">Valve %1$d: fit a new %2$s mm shim; the clearance will be about %3$.2f mm.</string>
+    <string name="work_step_keep">Valve %1$d: keep the %2$s mm shim — the clearance %3$.2f mm is already within tolerance.</string>
+    <string name="work_step_cam">Fit the camshaft, the belt or chain and set the timing strictly by the marks; adjust the tension.</string>
+    <string name="work_step_rotate">Turn the crankshaft two revolutions and measure the clearances again — every valve must be within tolerance.</string>
+    <string name="work_step_finish">Fit a new valve cover gasket, reconnect the battery, start the engine and check how it runs.</string>
+    <string name="new_shim_unavailable">Warning: a %1$s mm shim does not exist (range %2$s…%3$s mm) — check the measurement</string>
+    <string name="work_step_install_unavailable">Valve %1$d: a %2$s mm shim is required — no such size exists (range %3$s…%4$s mm). Check the measurement and recalculate.</string>
 </resources>

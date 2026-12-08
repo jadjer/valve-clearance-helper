@@ -17,7 +17,7 @@ interface AppContainer {
 }
 
 /**
- * [AppContainer] implementation that provides instance of [VehicleRepositoryImpl] 
+ * [AppContainer] implementation that provides instance of [VehicleRepositoryImpl]
  * and [ValveClearanceRepositoryImpl]
  */
 class AppDataContainer(private val context: Context) : AppContainer {
@@ -26,6 +26,7 @@ class AppDataContainer(private val context: Context) : AppContainer {
      */
     private val database: AppDatabase by lazy {
         Room.databaseBuilder(context, AppDatabase::class.java, "valve_clearance.db")
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .build()
     }
 
