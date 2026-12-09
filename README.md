@@ -13,8 +13,8 @@
     </a>
     <img src="https://shields.io" alt="Android" />
     <img src="https://shields.io" alt="Kotlin" />
-    <a href="https://github.com">
-      <img src="https://shields.io" alt="License" />
+    <a href="https://opensource.org">
+      <img src="https://shields.io" alt="License: Apache 2.0" />
     </a>
   </p>
 </div>
@@ -81,7 +81,9 @@ valve-clearance-helper/
 
 ---
 
-## 📄 Документация и правовая информация
+## 📄 Лицензия и правовая информация
+
+Этот проект распространяется под лицензией **Apache License 2.0** — подробности см. в файле [LICENSE](LICENSE).
 
 * [Политика конфиденциальности (Privacy Policy)](PRIVACY.md)
 * [Условия использования (Terms and Conditions)](TERMS_AND_CONDITIONS.md)
