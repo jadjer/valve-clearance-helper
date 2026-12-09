@@ -8,11 +8,14 @@
   </p>
 
   <p>
-    <a href="https://play.google.com/store/apps/details?id=by.jadjer.valveclearance">
+    <a href="https://google.com">
       <img src="https://shields.io" alt="Google Play" />
     </a>
     <img src="https://shields.io" alt="Android" />
     <img src="https://shields.io" alt="Kotlin" />
+    <a href="https://github.com">
+      <img src="https://shields.io" alt="License" />
+    </a>
   </p>
 </div>
 
@@ -53,6 +56,17 @@ valve-clearance-helper/
 └── gradle/           # Конфигурация зависимостей (Version Catalog)
 ```
 
+### ⚙️ Модуль `shim-calculator` и алгоритм подбора
+
+Модуль изолирует бизнес-логику расчетов от Android SDK и решает задачу оптимизации перестановки шайб в несколько этапов:
+
+1. **Расчет требуемой толщины:** для каждого клапана, чей зазор выходит за пределы допуска, вычисляется идеальная толщина новой шайбы по формуле:
+   $$T_{\text{new}} = T_{\text{current}} + (C_{\text{measured}} - C_{\text{target}})$$
+   где $T_{\text{current}}$ — текущая толщина шайбы, $C_{\text{measured}}$ — измеренный зазор, а $C_{\text{target}}$ — целевой зазор (середина диапазона допуска).
+2. **Формирование пула свободных шайб:** клапаны, уже находящиеся в допуске, исключаются из перестановки, а шайбы с клапанов, требующих регулировки, помещаются в общий доступный пул.
+3. **Поиск оптимальных перестановок:** алгоритм сопоставляет доступные шайбы из пула с расчетными диапазонами для каждого клапана, находя максимальное количество пар «клапан — имеющаяся шайба», при которых итоговый зазор попадает в допуск производителя.
+4. **Формирование списка покупок:** для оставшихся клапанов, которым не подошла ни одна из имеющихся шайб, подбираются ближайшие стандартные номиналы для приобретения.
+
 ---
 
 ## 🚀 Сборка и запуск
@@ -76,6 +90,6 @@ valve-clearance-helper/
 
 ## 📬 Контакты и поддержка
 
-* **Разработчик:** Павел Супрунов ([jadjer](https://github.com/jadjer))
+* **Разработчик:** Павел Супрунов ([jadjer](https://github.com))
 * **Email для связи:** [mail@jadjer.by](mailto:mail@jadjer.by)
-* **Страница приложения:** [Valve Clearance Helper в Google Play](https://play.google.com/store/apps/details?id=by.jadjer.valveclearance)
+* **Страница приложения:** [Valve Clearance Helper в Google Play](https://google.com)
